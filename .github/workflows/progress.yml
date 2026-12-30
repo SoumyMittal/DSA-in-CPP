@@ -18,11 +18,11 @@ permissions:
 
 concurrency:
   group: dsa-progress
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   track:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
 
     steps:
 
