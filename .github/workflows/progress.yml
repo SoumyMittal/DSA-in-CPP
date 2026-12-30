@@ -1,0 +1,242 @@
+name: DSA Progress Tracker
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'problems/**'
+      - '.github/workflows/progress.yml'
+      - 'README.md'
+
+  workflow_dispatch:
+
+  schedule:
+    - cron: '47 18 * * *' # 12:17 AM IST
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dsa-progress
+  cancel-in-progress: false
+
+jobs:
+  track:
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Generate progress dashboard
+        shell: python
+        run: |
+          import re
+          import subprocess
+          from datetime import datetime, timedelta
+          from pathlib import Path
+          from zoneinfo import ZoneInfo
+
+          zone = ZoneInfo("Asia/Kolkata")
+          today = datetime.now(zone).date()
+          delta = timedelta(days=1)
+
+          # Retrieve original file addition dates
+          log = subprocess.check_output([
+              "git", "log", "--no-renames", "--diff-filter=A",
+              "--format=%ct", "--name-only", "--", "problems/"
+          ], text=True)
+
+          added = {}
+
+          for line in log.splitlines():
+              if line.isdigit():
+                  stamp = datetime.fromtimestamp(
+                      int(line), zone
+                  ).date()
+
+              elif line.startswith("problems/"):
+                  added[line] = stamp
+
+          # Read all C++ solutions
+          rows = {}
+
+          for path in sorted(Path("problems").glob("*.cpp")):
+
+              match = re.fullmatch(
+                  r"Day([0-9]{3})_([A-Za-z0-9_-]+)\.cpp",
+                  path.name
+              )
+
+              if not match:
+                  raise ValueError(
+                      f"Invalid filename: {path}. "
+                      "Use Day001_PrimeNumber.cpp"
+                  )
+
+              number, title = match.groups()
+
+              if number == "000" or number in rows:
+                  raise ValueError(
+                      f"Invalid or duplicate day: {number}"
+                  )
+
+              title = re.sub(
+                  r"(?<=[a-z])(?=[A-Z])",
+                  " ",
+                  title.replace("_", " ")
+              )
+
+              rows[number] = (
+                  added[str(path)],
+                  title,
+                  path
+              )
+
+          # Calculate streaks
+          dates = sorted({row[0] for row in rows.values()})
+
+          best = 0
+          run = 0
+          previous = None
+
+          for day in dates:
+
+              if previous == day - delta:
+                  run += 1
+              else:
+                  run = 1
+
+              best = max(best, run)
+              previous = day
+
+          current = (
+              run if previous in (today, today - delta)
+              else 0
+          )
+
+          # Calculate progress
+          count = min(len(dates), 365)
+          remaining = 365 - count
+          percentage = count / 365 * 100
+
+          filled = count * 20 // 365
+
+          bar = "█" * filled + "░" * (20 - filled)
+
+          # Generate dashboard
+          lines = [
+              "",
+              f"**{count} / 365 days** · "
+              f"{percentage:.1f}% complete",
+              "",
+              f"`{bar}`",
+              "",
+              "| Problems | Days left | Current streak | Best streak |",
+              "| ---: | ---: | ---: | ---: |",
+              f"| {len(rows)} | {remaining} | {current} | {best} |",
+              ""
+          ]
+
+          # Latest solved problem
+          if rows:
+
+              date, title, path = max(
+                  rows.values(),
+                  key=lambda r: (r[0], str(r[2]))
+              )
+
+              lines += [
+                  f"**Latest problem** · "
+                  f"[{title}]({path}) · {date}",
+                  ""
+              ]
+
+          # Generate solution index
+          lines += [
+              "### Solution index",
+              ""
+          ]
+
+          if rows:
+
+              lines += [
+                  "| Day | Problem | First upload (IST) |",
+                  "| :---: | :--- | :---: |"
+              ]
+
+              for number in sorted(rows, reverse=True):
+
+                  date, title, path = rows[number]
+
+                  lines.append(
+                      f"| {number} | "
+                      f"[{title}]({path}) | {date} |"
+                  )
+
+          else:
+              lines.append("Day 001 is up next.")
+
+          lines.append("")
+
+          # Update README safely
+          file = Path("README.md")
+          text = file.read_text(encoding="utf-8")
+
+          start = "<!-- TRACKER:START -->"
+          end = "<!-- TRACKER:END -->"
+
+          if (
+              text.count(start) != 1
+              or text.count(end) != 1
+              or text.index(start) > text.index(end)
+          ):
+              raise ValueError(
+                  "Check README tracker markers"
+              )
+
+          before = text.split(start)[0]
+          after = text.split(end)[1]
+
+          updated = (
+              before
+              + "\n".join([start, *lines, end])
+              + after
+          )
+
+          file.write_text(updated, encoding="utf-8")
+
+          print("Progress generated successfully")
+          print(f"Problems solved: {len(rows)}")
+          print(f"Days completed: {count}")
+          print(f"Current streak: {current}")
+          print(f"Longest streak: {best}")
+          print(f"Completion: {percentage:.1f}%")
+
+      - name: Commit updated README
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add README.md
+
+          if ! git diff --cached --quiet; then
+            git commit -m "docs: update automated DSA progress"
+            git push origin HEAD:main
+          else
+            echo "No progress changes detected."
+          fi
+
+      - name: Check C++ solutions
+        run: |
+          for file in problems/*.cpp; do
+            [ -f "$file" ] || continue
+            echo "Checking $file"
+            g++ -std=c++17 -Wall -Wextra -fsyntax-only "$file"
+          done
+
+          echo "All C++ syntax checks passed."
