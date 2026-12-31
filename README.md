@@ -40,17 +40,19 @@ This repository documents my learning journey from fundamental C++ programming t
 
 <!-- TRACKER:START -->
 
-**0 / 365 challenge days** · 0.0% complete
+**1 / 365 challenge days** · 0.3% complete
 
 `░░░░░░░░░░░░░░░░░░░░`
 
 | Problems | Upload dates | Days left | Current streak | Best streak |
 | ---: | ---: | ---: | ---: | ---: |
-| 0 | 0 | 365 | 0 | 0 |
+| 1 | 1 | 364 | 1 | 1 |
 
 ### Solution index
 
-Day 001 is up next.
+| Date (IST) | Problems | Solutions |
+| --- | ---: | --- |
+| 2026-12-31 | 1 | Day 001 · [Prime Number](problems/Day001_PrimeNumber.cpp) |
 
 <!-- TRACKER:END -->
 
