@@ -2,7 +2,7 @@
 
 # 🚀 365 Days of DSA in C++
 
-### One Problem. Every Day. Continuous Improvement.
+### 365 active days of C++ practice
 
 ![Language](https://img.shields.io/badge/Language-C++17-00599C?style=for-the-badge&logo=cplusplus&logoColor=white)
 ![Challenge](https://img.shields.io/badge/Challenge-365%20Days-FF6B35?style=for-the-badge)
@@ -83,14 +83,14 @@ Day 001 is up next.
 
 ## Repository Structure
 
-    365-Days-of-DSA-in-CPP/
+    DSA-in-CPP/
     ├── .github/
     │   └── workflows/
     │       └── progress.yml
     ├── problems/
     │   ├── Day001_PrimeNumber.cpp
-    │   ├── Day002_ReverseInteger.cpp
-    │   ├── Day003_Fibonacci.cpp
+    │   ├── Day001_02_ReverseInteger.cpp
+    │   ├── Day002_Fibonacci.cpp
     │   └── ...
     ├── README.md
     ├── .gitignore
@@ -121,17 +121,27 @@ Day 001 is up next.
 
 ---
 
-## Progress Tracking
+## How I count progress
 
-The progress dashboard is automatically maintained using GitHub Actions.
+I count one problem per solution file and one practice day per distinct first-commit date in **India Standard Time (UTC+05:30)**. Three new files on Monday and two on Tuesday give me five problems and two days. Another upload on Tuesday adds problems only.
 
-- Each C++ file represents one problem.
-- Each unique practice date contributes one completed day.
-- Streaks are calculated using Indian Standard Time (IST).
-- Existing solution edits preserve their original addition date.
-- Progress is refreshed after every relevant push and daily.
+- The `DayNNN` label helps organize files. The timestamp of the first commit that added each path determines the date.
+- Editing a file in place keeps its date. Renaming creates a new path. Removing a file removes it from the totals.
+- The current streak includes yesterday while today is still open. A full missed day resets it.
+- GitHub Actions refreshes the index on pushes and daily. It checks C++17 syntax independently of the counts. Passing the check does not prove an algorithm is correct.
 
----
+## Daily upload
+
+Save each finished solution directly in `problems/`. Use a unique filename such as `Day001_PrimeNumber.cpp`, `Day001_Fibonacci.cpp` or `Day001_03_TwoSum.cpp`. Use three digits for the day, starting at 001. Use letters, digits, underscores or hyphens for the title. Keep templates and drafts outside this folder.
+
+My local Windows helper `push.ps1` sits beside `problems/`. It uploads all new matching filenames in one commit to `main`. Existing filenames are skipped, including local edits. I use the GitHub editor for corrections.
+
+| Command | Purpose |
+| --- | --- |
+| ` .\push.ps1 ` | Upload all new solutions |
+| ` .\push.ps1 -Day 1 ` | Upload only new Day001 files |
+| ` .\push.ps1 -Preview ` | Check pending filenames without uploading |
+| ` .\push.ps1 -ResetToken ` | Clear the saved token before uploading |
 
 ## Author
 
