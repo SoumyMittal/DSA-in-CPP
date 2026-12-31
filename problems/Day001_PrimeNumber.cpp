@@ -3,10 +3,10 @@ using namespace std;
 
 int main(){
     int n;
-    bool isPrime = (n >= 2);
-    
     cout << "Enter a number: ";
-    cin >> n;
+    if(!(cin >> n)) return 1;
+
+    bool isPrime = (n >= 2);
 
     for(int i = 2; i <= n/i; i++){
         if(n % i == 0){
