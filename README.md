@@ -40,7 +40,7 @@ This repository documents my learning journey from fundamental C++ programming t
 
 <!-- TRACKER:START -->
 
-**0 / 365 days** · 0% complete
+**0 / 365 days** · 0.0% complete
 
 `░░░░░░░░░░░░░░░░░░░░`
 
