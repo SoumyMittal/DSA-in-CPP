@@ -40,13 +40,13 @@ This repository documents my learning journey from fundamental C++ programming t
 
 <!-- TRACKER:START -->
 
-**0 / 365 days** · 0.0% complete
+**0 / 365 challenge days** · 0.0% complete
 
 `░░░░░░░░░░░░░░░░░░░░`
 
-| Problems | Days left | Current streak | Best streak |
-| ---: | ---: | ---: | ---: |
-| 0 | 365 | 0 | 0 |
+| Problems | Upload dates | Days left | Current streak | Best streak |
+| ---: | ---: | ---: | ---: | ---: |
+| 0 | 0 | 365 | 0 | 0 |
 
 ### Solution index
 
