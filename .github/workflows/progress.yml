@@ -57,11 +57,15 @@ jobs:
                   added.setdefault(line, stamp)
 
           groups = defaultdict(list)
+          labels = set()
           for path in sorted(Path("problems").glob("*.cpp")):
               m = re.fullmatch(r"Day(?!000)([0-9]{3})_([A-Za-z0-9_-]+)\.cpp", path.name)
               if not m:
                   raise ValueError(f"Invalid filename {path}. Example: Day001_TwoSum.cpp")
               label, title = m.groups()
+              if int(label) > 365:
+                  raise ValueError(f"Use Day001 through Day365: {path}")
+              labels.add(label)
               title = re.sub(r"^[0-9]{2,}_(?=.)", "", title)
               title = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", title.replace("_", " ")).strip() or path.stem
               stamp = added[str(path)]
@@ -77,15 +81,15 @@ jobs:
               best = max(best, run)
               last = date
           current = run if last in (today, today - step) else 0
-          n = min(len(dates), 365)
+          n = len(labels)
           filled = n * 20 // 365
           bar = "█" * filled + "░" * (20 - filled)
           lines = [
-              "", f"**{n} / 365 days** · {n/365:.1%} complete", "",
+              "", f"**{n} / 365 challenge days** · {n/365:.1%} complete", "",
               f"`{bar}`", "",
-              "| Problems | Days left | Current streak | Best streak |",
-              "| ---: | ---: | ---: | ---: |",
-              f"| {total} | {365-n} | {current} | {best} |", "",
+              "| Problems | Upload dates | Days left | Current streak | Best streak |",
+              "| ---: | ---: | ---: | ---: | ---: |",
+              f"| {total} | {len(dates)} | {365-n} | {current} | {best} |", "",
               "### Solution index", ""
           ]
           if dates:
@@ -96,7 +100,7 @@ jobs:
                   lines.append(f"| {date} | {len(rows)} | {links} |")
           else:
               lines.append("Day 001 is up next.")
-          print(f"{total} problems on {len(dates)} active days")
+          print(f"{total} problems, {n} challenge days, {len(dates)} upload dates")
           file = Path("README.md")
           old = file.read_text(encoding="utf-8")
           start, end = "<!-- TRACKER:START -->", "<!-- TRACKER:END -->"
